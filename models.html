@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Модели — Scuderia Motors</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+<style>
+:root{--red:#B01E0A;--black:#000;--dark:#080808;--gray:#969696;--light:#e0e0e0;--white:#fff;--font:'Inter',sans-serif}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:var(--font);background:var(--black);color:var(--white);font-size:14px;line-height:1.6;overflow-x:hidden}
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:var(--black)}
+::-webkit-scrollbar-thumb{background:var(--red);border-radius:0}
+.container{max-width:1400px;margin:0 auto;padding:0 40px}
+@media(max-width:768px){.container{padding:0 20px}}
+
+/* HEADER */
+.header{position:fixed;top:0;left:0;width:100%;z-index:1000;padding:24px 0;transition:all .4s ease;border-bottom:1px solid transparent}
+.header.scrolled{background:rgba(0,0,0,.9);backdrop-filter:blur(20px);border-bottom:1px solid rgba(255,255,255,.08);padding:16px 0}
+.header__inner{display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:20px;font-weight:800;color:var(--white);text-decoration:none;letter-spacing:3px;text-transform:uppercase}
+.logo span{color:var(--red)}
+.nav{display:flex;gap:40px;align-items:center}
+.nav a{font-size:13px;font-weight:500;color:var(--light);text-decoration:none;text-transform:uppercase;letter-spacing:1.5px;position:relative;transition:color .3s}
+.nav a::after{content:'';position:absolute;bottom:-6px;left:0;width:0;height:1px;background:var(--red);transition:width .3s ease}
+.nav a:hover,.nav a.active{color:var(--white)}
+.nav a:hover::after,.nav a.active::after{width:100%}
+.hamburger{display:none;flex-direction:column;gap:6px;cursor:pointer;z-index:1001}
+.hamburger span{width:28px;height:2px;background:var(--white);transition:all .3s}
+.hamburger.active span:nth-child(1){transform:rotate(45deg)translate(6px,6px)}
+.hamburger.active span:nth-child(2){opacity:0}
+.hamburger.active span:nth-child(3){transform:rotate(-45deg)translate(5px,-5px)}
+@media(max-width:900px){.nav{position:fixed;top:0;right:-100%;width:300px;height:100vh;background:var(--dark);flex-direction:column;padding:100px 40px 40px;gap:32px;transition:right .4s ease}.nav.active{right:0}.hamburger{display:flex}}
+
+/* PAGE HERO */
+.page-hero{position:relative;height:60vh;min-height:500px;display:flex;align-items:center;justify-content:center;overflow:hidden;background:var(--black);margin-bottom:0}
+.page-hero__bg{position:absolute;inset:0;z-index:1}
+.page-hero__bg img{width:100%;height:100%;object-fit:cover;opacity:.25}
+.page-hero__overlay{position:absolute;inset:0;background:linear-gradient(to bottom,rgba(0,0,0,.5) 0%,rgba(0,0,0,1) 100%);z-index:2}
+.page-hero__content{position:relative;z-index:3;text-align:center;padding:0 20px}
+.page-hero__label{font-size:11px;font-weight:500;color:var(--red);text-transform:uppercase;letter-spacing:5px;margin-bottom:20px}
+.page-hero__title{font-size:clamp(32px,5vw,64px);font-weight:800;line-height:1.1}
+.page-hero__title em{color:var(--red);font-style:normal}
+
+/* CAR SECTION */
+.car-section{position:relative;min-height:100vh;display:flex;align-items:center;overflow:hidden;padding:120px 0}
+.car-section:nth-child(even){background:var(--dark)}
+.car-section__inner{display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center}
+.car-section.reverse .car-section__inner{direction:rtl}
+.car-section.reverse .car-section__content{direction:ltr}
+.car-section.reverse .car-section__media{direction:ltr}
+
+.car-section__media{position:relative;overflow:hidden}
+.car-section__media-inner{position:relative;overflow:hidden;aspect-ratio:4/3}
+.car-section__media-inner img{width:100%;height:100%;object-fit:cover;transform:scale(1.2);clip-path:inset(0 100% 0 0)}
+.car-section__media-line{position:absolute;bottom:0;left:0;width:0;height:2px;background:var(--red);z-index:2}
+
+.car-section__label{font-size:11px;font-weight:500;color:var(--red);text-transform:uppercase;letter-spacing:4px;margin-bottom:16px;opacity:0;transform:translateY(20px)}
+.car-section__name{font-size:clamp(28px,3vw,48px);font-weight:800;line-height:1.1;margin-bottom:8px;opacity:0;transform:translateY(30px)}
+.car-section__model{font-size:14px;color:var(--gray);text-transform:uppercase;letter-spacing:3px;margin-bottom:32px;opacity:0;transform:translateY(20px)}
+.car-section__desc{font-size:15px;line-height:1.8;color:var(--gray);margin-bottom:40px;max-width:480px;opacity:0;transform:translateY(20px)}
+
+.car-specs{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-bottom:40px;border-top:1px solid rgba(255,255,255,.1);padding-top:32px;opacity:0;transform:translateY(20px)}
+.car-spec{text-align:left}
+.car-spec__value{font-size:28px;font-weight:700;color:var(--white);margin-bottom:4px}
+.car-spec__label{font-size:11px;color:var(--gray);text-transform:uppercase;letter-spacing:2px}
+
+.car-section__price{font-size:24px;font-weight:700;margin-bottom:32px;opacity:0;transform:translateY(20px)}
+.car-section__price span{font-size:14px;font-weight:400;color:var(--gray);margin-left:8px}
+
+.car-actions{display:flex;gap:16px;opacity:0;transform:translateY(20px)}
+.btn{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:2px;padding:16px 32px;text-decoration:none;transition:all .4s ease;border:none;cursor:pointer}
+.btn--primary{background:var(--red);color:var(--white);position:relative;overflow:hidden}
+.btn--primary:hover{background:var(--white);color:var(--black)}
+.btn--ghost{color:var(--white);border:1px solid rgba(255,255,255,.2);background:transparent}
+.btn--ghost:hover{border-color:var(--red);color:var(--red)}
+
+@media(max-width:900px){
+  .car-section{padding:80px 0}
+  .car-section__inner{grid-template-columns:1fr;gap:40px}
+  .car-section.reverse .car-section__inner{direction:ltr}
+  .car-section__media-inner{aspect-ratio:16/9}
+  .car-specs{grid-template-columns:repeat(3,1fr)}
+}
+@media(max-width:500px){
+  .car-specs{grid-template-columns:1fr;gap:16px}
+  .car-actions{flex-direction:column}
+  .btn{width:100%;justify-content:center}
+}
+
+.section-divider{height:1px;background:linear-gradient(to right,transparent,rgba(176,30,10,.5),transparent);margin:0 auto;max-width:600px}
+
+/* FOOTER */
+.footer{border-top:1px solid rgba(255,255,255,.08);padding:80px 0 40px}
+.footer-grid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:40px;margin-bottom:60px}
+.footer-brand{font-size:18px;font-weight:800;letter-spacing:3px;text-transform:uppercase;margin-bottom:16px}
+.footer-brand span{color:var(--red)}
+.footer-text{font-size:13px;color:var(--gray);line-height:1.8;max-width:300px}
+.footer-title{font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:2px;margin-bottom:24px;color:var(--white)}
+.footer-links{list-style:none;display:flex;flex-direction:column;gap:14px}
+.footer-links a{font-size:13px;color:var(--gray);text-decoration:none;transition:color .3s}
+.footer-links a:hover{color:var(--red)}
+.footer-bottom{border-top:1px solid rgba(255,255,255,.08);padding-top:24px;display:flex;justify-content:space-between;font-size:12px;color:var(--gray)}
+@media(max-width:900px){.footer-grid{grid-template-columns:1fr 1fr}.footer-bottom{flex-direction:column;gap:8px;text-align:center}}
+@media(max-width:500px){.footer-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<header class="header" id="header">
+  <div class="container">
+    <div class="header__inner">
+      <a href="index.html" class="logo">Scuderia <span>Motors</span></a>
+      <nav class="nav" id="nav">
+        <a href="index.html">Главная</a>
+        <a href="models.html" class="active">Модели</a>
+        <a href="about.html">О нас</a>
+        <a href="contact.html">Контакты</a>
+      </nav>
+      <div class="hamburger" id="hamburger"><span></span><span></span><span></span></div>
+    </div>
+  </div>
+</header>
+
+<section class="page-hero">
+  <div class="page-hero__bg">
+    <img src="" alt="">
+  </div>
+  <div class="page-hero__overlay"></div>
+  <div class="page-hero__content">
+    <div class="page-hero__label">Коллекция 2024</div>
+    <h1 class="page-hero__title">Модели.<br><em>Без компромиссов</em></h1>
+  </div>
+</section>
+
+<!-- FERRARI -->
+<section class="car-section" id="ferrari">
+  <div class="container">
+    <div class="car-section__inner">
+      <div class="car-section__media">
+        <div class="car-section__media-inner">
+          <img src="https://avatars.mds.yandex.net/i?id=eaf78324306cbb30afb36fb3626375c9ea4c5d53-6614807-images-thumbs&n=13" alt="Ferrari F8 Tributo">
+          <div class="car-section__media-line"></div>
+        </div>
+      </div>
+      <div class="car-section__content">
+        <div class="car-section__label">01 / Ferrari</div>
+        <h2 class="car-section__name">F8 Tributo</h2>
+        <div class="car-section__model">Berlinetta V8</div>
+        <p class="car-section__desc">Среднемоторный суперкар с битурбированным V8 3.9 л, выдающим 720 л.с. Привод на задние колёса, активная аэродинамика и система управления Slide Slip Control 6.1. Каждый поворот — это диалог между водителем и машиной.</p>
+        <div class="car-specs">
+          <div class="car-spec"><div class="car-spec__value">720</div><div class="car-spec__label">л.с.</div></div>
+          <div class="car-spec"><div class="car-spec__value">2.9</div><div class="car-spec__label">сек до 100</div></div>
+          <div class="car-spec"><div class="car-spec__value">340</div><div class="car-spec__label">км/ч макс</div></div>
+        </div>
+        <div class="car-section__price">от 27 900 000 ₽ <span>в наличии</span></div>
+        <div class="car-actions">
+          <a href="contact.html" class="btn btn--primary">Связаться с нами</a>
+          <a href="ferrari.html" class="btn btn--ghost">Подробнее →</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- LAMBORGHINI -->
+<section class="car-section reverse" id="lambo">
+  <div class="container">
+    <div class="car-section__inner">
+      <div class="car-section__media">
+        <div class="car-section__media-inner">
+          <img src="https://images.unsplash.com/photo-1511919884226-fd3cad34687c?auto=format&fit=crop&w=1200&q=80" alt="Lamborghini Aventador SVJ">
+          <div class="car-section__media-line"></div>
+        </div>
+      </div>
+      <div class="car-section__content">
+        <div class="car-section__label">02 / Lamborghini</div>
+        <h2 class="car-section__name">Aventador SVJ</h2>
+        <div class="car-section__model">V12 AWD</div>
+        <p class="car-section__desc">Атмосферный V12 6.5 л, 770 л.с. и полный привод. Система ALA 2.0 активно управляет потоками воздуха. Крышки дверей вверх — классика Lamborghini. Это не просто машина, это заявление.</p>
+        <div class="car-specs">
+          <div class="car-spec"><div class="car-spec__value">770</div><div class="car-spec__label">л.с.</div></div>
+          <div class="car-spec"><div class="car-spec__value">2.8</div><div class="car-spec__label">сек до 100</div></div>
+          <div class="car-spec"><div class="car-spec__value">350</div><div class="car-spec__label">км/ч макс</div></div>
+        </div>
+        <div class="car-section__price">от 38 500 000 ₽ <span>под заказ</span></div>
+        <div class="car-actions">
+          <a href="contact.html" class="btn btn--primary">Связаться с нами</a>
+          <a href="lambo.html" class="btn btn--ghost">Подробнее →</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- PORSCHE -->
+<section class="car-section" id="porsche">
+  <div class="container">
+    <div class="car-section__inner">
+      <div class="car-section__media">
+        <div class="car-section__media-inner">
+          <img src="https://avatars.mds.yandex.net/get-autoru-vos/13922065/7d604c34ec13057ab4b2d4876a9102fc/1200x900" alt="Porsche 911 GT3 RS">
+          <div class="car-section__media-line"></div>
+        </div>
+      </div>
+      <div class="car-section__content">
+        <div class="car-section__label">03 / Porsche</div>
+        <h2 class="car-section__name">911 GT3 RS</h2>
+        <div class="car-section__model">992 Generation</div>
+        <p class="car-section__desc">Атмосферный Boxer 6 4.0 л, 525 л.с. Задний привод, 6-ступенчатая механика или PDK. Активное антикрыло DRS, карбон-керамические тормоза. Это трек-дей машина, которую можно ездить каждый день.</p>
+        <div class="car-specs">
+          <div class="car-spec"><div class="car-spec__value">525</div><div class="car-spec__label">л.с.</div></div>
+          <div class="car-spec"><div class="car-spec__value">3.2</div><div class="car-spec__label">сек до 100</div></div>
+          <div class="car-spec"><div class="car-spec__value">296</div><div class="car-spec__label">км/ч макс</div></div>
+        </div>
+        <div class="car-section__price">от 22 400 000 ₽ <span>в наличии</span></div>
+        <div class="car-actions">
+          <a href="contact.html" class="btn btn--primary">Связаться с нами</a>
+          <a href="porsche.html" class="btn btn--ghost">Подробнее →</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- MCLAREN -->
+<section class="car-section reverse" id="mclaren">
+  <div class="container">
+    <div class="car-section__inner">
+      <div class="car-section__media">
+        <div class="car-section__media-inner">
+          <img src="https://avatars.mds.yandex.net/get-autoru-vos/18005086/25150ad2d80a1cd6153dc47e33fec47d/1200x900" alt="McLaren 720S">
+          <div class="car-section__media-line"></div>
+        </div>
+      </div>
+      <div class="car-section__content">
+        <div class="car-section__label">04 / McLaren</div>
+        <h2 class="car-section__name">720S Coupe</h2>
+        <div class="car-section__model">Super Series</div>
+        <p class="car-section__desc">Монокок MonoCage II из углеродного волокна, битурбированный V8 4.0 л M840T. 720 л.с. и 770 Н·м крутящего момента. Диодные фары, двери вверх и невероятная аэродинамика. 0–200 км/ч за 7.8 секунд.</p>
+        <div class="car-specs">
+          <div class="car-spec"><div class="car-spec__value">720</div><div class="car-spec__label">л.с.</div></div>
+          <div class="car-spec"><div class="car-spec__value">2.9</div><div class="car-spec__label">сек до 100</div></div>
+          <div class="car-spec"><div class="car-spec__value">341</div><div class="car-spec__label">км/ч макс</div></div>
+        </div>
+        <div class="car-section__price">от 25 600 000 ₽ <span>лимитка</span></div>
+        <div class="car-actions">
+          <a href="contact.html" class="btn btn--primary">Связаться с нами</a>
+          <a href="mclaren.html" class="btn btn--ghost">Подробнее →</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="footer" style="margin-top:80px">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <div class="footer-brand">Scuderia <span>Motors</span></div>
+        <p class="footer-text">Официальный дилер премиальных спортивных автомобилей. Поставки напрямую с заводов Европы и США.</p>
+      </div>
+      <div>
+        <div class="footer-title">Навигация</div>
+        <ul class="footer-links">
+          <li><a href="index.html">Главная</a></li>
+          <li><a href="models.html">Модели</a></li>
+          <li><a href="about.html">О нас</a></li>
+          <li><a href="contact.html">Контакты</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-title">Модели</div>
+        <ul class="footer-links">
+          <li><a href="ferrari.html">Ferrari F8</a></li>
+          <li><a href="lambo.html">Lamborghini SVJ</a></li>
+          <li><a href="porsche.html">Porsche GT3 RS</a></li>
+          <li><a href="mclaren.html">McLaren 720S</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-title">Контакты</div>
+        <ul class="footer-links">
+          <li><a href="tel:+74951234567">+7 (495) 123-45-67</a></li>
+          <li><a href="mailto:info@scuderia.ru">info@scuderia.ru</a></li>
+          <li><a href="#">Москва, Моторная 15</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+  const header=document.getElementById('header');
+  window.addEventListener('scroll',()=>{if(window.scrollY>50)header.classList.add('scrolled');else header.classList.remove('scrolled');});
+  const hamburger=document.getElementById('hamburger');
+  const nav=document.getElementById('nav');
+  hamburger.addEventListener('click',()=>{hamburger.classList.toggle('active');nav.classList.toggle('active');});
+  document.querySelectorAll('.nav a').forEach(a=>a.addEventListener('click',()=>{hamburger.classList.remove('active');nav.classList.remove('active');}));
+
+  gsap.registerPlugin(ScrollTrigger);
+  gsap.from('.page-hero__label',{opacity:0,y:20,duration:1,delay:.3,ease:'power3.out'});
+  gsap.from('.page-hero__title',{opacity:0,y:40,duration:1,delay:.5,ease:'power3.out'});
+  gsap.to('.page-hero__bg img',{yPercent:15,ease:'none',scrollTrigger:{trigger:'.page-hero',start:'top top',end:'bottom top',scrub:true}});
+
+  document.querySelectorAll('.car-section').forEach((section)=>{
+    const img=section.querySelector('.car-section__media-inner img');
+    const line=section.querySelector('.car-section__media-line');
+    const label=section.querySelector('.car-section__label');
+    const name=section.querySelector('.car-section__name');
+    const model=section.querySelector('.car-section__model');
+    const desc=section.querySelector('.car-section__desc');
+    const specs=section.querySelector('.car-specs');
+    const price=section.querySelector('.car-section__price');
+    const actions=section.querySelector('.car-actions');
+    const tl=gsap.timeline({scrollTrigger:{trigger:section,start:'top 75%',end:'top 30%',toggleActions:'play none none reverse'}});
+    tl.to(img,{scale:1,clipPath:'inset(0 0% 0 0)',duration:1.2,ease:'power3.inOut'},0);
+    tl.to(line,{width:'100%',duration:1,ease:'power3.inOut'},0.3);
+    tl.to(label,{opacity:1,y:0,duration:.8,ease:'power3.out'},0.4);
+    tl.to(name,{opacity:1,y:0,duration:.8,ease:'power3.out'},0.5);
+    tl.to(model,{opacity:1,y:0,duration:.8,ease:'power3.out'},0.6);
+    tl.to(desc,{opacity:1,y:0,duration:.8,ease:'power3.out'},0.7);
+    tl.to(specs,{opacity:1,y:0,duration:.8,ease:'power3.out'},0.8);
+    tl.to(price,{opacity:1,y:0,duration:.8,ease:'power3.out'},0.9);
+    tl.to(actions,{opacity:1,y:0,duration:.8,ease:'power3.out'},1.0);
+    gsap.to(img,{yPercent:-8,ease:'none',scrollTrigger:{trigger:section,start:'top bottom',end:'bottom top',scrub:true}});
+  });
+});
+</script>
+</body>
+</html>

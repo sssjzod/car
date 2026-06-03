@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>О нас — Scuderia Motors</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+<style>
+:root{--red:#B01E0A;--red-dark:#A00C01;--black:#000;--dark:#080808;--gray:#969696;--light:#e0e0e0;--white:#fff;--font:'Inter',sans-serif}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:var(--font);background:var(--black);color:var(--white);font-size:14px;line-height:1.6;overflow-x:hidden}
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:var(--black)}
+::-webkit-scrollbar-thumb{background:var(--red);border-radius:0}
+.container{max-width:1400px;margin:0 auto;padding:0 40px}
+@media(max-width:768px){.container{padding:0 20px}}
+
+/* HEADER */
+.header{position:fixed;top:0;left:0;width:100%;z-index:1000;padding:24px 0;transition:all .4s ease;border-bottom:1px solid transparent}
+.header.scrolled{background:rgba(0,0,0,.9);backdrop-filter:blur(20px);border-bottom:1px solid rgba(255,255,255,.08);padding:16px 0}
+.header__inner{display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:20px;font-weight:800;color:var(--white);text-decoration:none;letter-spacing:3px;text-transform:uppercase}
+.logo span{color:var(--red)}
+.nav{display:flex;gap:40px;align-items:center}
+.nav a{font-size:13px;font-weight:500;color:var(--light);text-decoration:none;text-transform:uppercase;letter-spacing:1.5px;position:relative;transition:color .3s}
+.nav a::after{content:'';position:absolute;bottom:-6px;left:0;width:0;height:1px;background:var(--red);transition:width .3s ease}
+.nav a:hover,.nav a.active{color:var(--white)}
+.nav a:hover::after,.nav a.active::after{width:100%}
+.hamburger{display:none;flex-direction:column;gap:6px;cursor:pointer;z-index:1001}
+.hamburger span{width:28px;height:2px;background:var(--white);transition:all .3s}
+.hamburger.active span:nth-child(1){transform:rotate(45deg)translate(6px,6px)}
+.hamburger.active span:nth-child(2){opacity:0}
+.hamburger.active span:nth-child(3){transform:rotate(-45deg)translate(5px,-5px)}
+@media(max-width:900px){.nav{position:fixed;top:0;right:-100%;width:300px;height:100vh;background:var(--dark);flex-direction:column;padding:100px 40px 40px;gap:32px;transition:right .4s ease}.nav.active{right:0}.hamburger{display:flex}}
+
+/* PAGE HERO */
+.page-hero{position:relative;height:50vh;min-height:400px;display:flex;align-items:center;justify-content:center;overflow:hidden;background:var(--black)}
+.page-hero__bg{position:absolute;inset:0;z-index:1}
+.page-hero__bg img{width:100%;height:100%;object-fit:cover;opacity:.2}
+.page-hero__overlay{position:absolute;inset:0;background:linear-gradient(to bottom,rgba(0,0,0,.6) 0%,rgba(0,0,0,1) 100%);z-index:2}
+.page-hero__content{position:relative;z-index:3;text-align:center;padding:0 20px}
+.page-hero__label{font-size:11px;font-weight:500;color:var(--red);text-transform:uppercase;letter-spacing:5px;margin-bottom:20px}
+.page-hero__title{font-size:clamp(32px,5vw,56px);font-weight:800;line-height:1.1}
+.page-hero__title em{color:var(--red);font-style:normal}
+
+/* CONTENT */
+.section{padding:120px 0}
+.about-grid{display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center}
+.about-text h2{font-size:clamp(24px,3vw,36px);font-weight:700;margin-bottom:24px;opacity:0;transform:translateY(30px)}
+.about-text p{font-size:15px;line-height:1.9;color:var(--gray);margin-bottom:20px;opacity:0;transform:translateY(20px)}
+.about-image{position:relative;overflow:hidden;aspect-ratio:4/3;opacity:0;transform:scale(0.95)}
+.about-image img{width:100%;height:100%;object-fit:cover;opacity:.8}
+.about-image::after{content:'';position:absolute;inset:0;border:1px solid rgba(176,30,10,.3);transform:translate(16px,16px);pointer-events:none}
+@media(max-width:900px){.about-grid{grid-template-columns:1fr;gap:40px}.about-image::after{display:none}}
+
+/* STATS */
+.stats-section{padding:100px 0;background:var(--dark)}
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:40px}
+.stat-item{text-align:center;opacity:0;transform:translateY(40px)}
+.stat-number{font-size:48px;font-weight:800;color:var(--white);margin-bottom:8px;position:relative;display:inline-block}
+.stat-number::after{content:'';position:absolute;bottom:-4px;left:50%;transform:translateX(-50%);width:0;height:2px;background:var(--red);transition:width .6s ease}
+.stat-item.revealed .stat-number::after{width:40px}
+.stat-label{font-size:12px;color:var(--gray);text-transform:uppercase;letter-spacing:2px}
+@media(max-width:900px){.stats-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:500px){.stats-grid{grid-template-columns:1fr}}
+
+/* VALUES */
+.values-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:32px;margin-top:80px}
+.value-item{padding:40px 32px;border:1px solid rgba(255,255,255,.06);transition:all .4s ease;opacity:0;transform:translateY(40px)}
+.value-item:hover{border-color:rgba(176,30,10,.4);background:rgba(176,30,10,.03)}
+.value-num{font-size:48px;font-weight:800;color:rgba(176,30,10,.2);margin-bottom:16px;line-height:1}
+.value-title{font-size:18px;font-weight:600;margin-bottom:12px}
+.value-desc{font-size:14px;color:var(--gray);line-height:1.7}
+@media(max-width:900px){.values-grid{grid-template-columns:1fr}}
+
+/* FOOTER */
+.footer{border-top:1px solid rgba(255,255,255,.08);padding:80px 0 40px}
+.footer-grid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:40px;margin-bottom:60px}
+.footer-brand{font-size:18px;font-weight:800;letter-spacing:3px;text-transform:uppercase;margin-bottom:16px}
+.footer-brand span{color:var(--red)}
+.footer-text{font-size:13px;color:var(--gray);line-height:1.8;max-width:300px}
+.footer-title{font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:2px;margin-bottom:24px;color:var(--white)}
+.footer-links{list-style:none;display:flex;flex-direction:column;gap:14px}
+.footer-links a{font-size:13px;color:var(--gray);text-decoration:none;transition:color .3s}
+.footer-links a:hover{color:var(--red)}
+.footer-bottom{border-top:1px solid rgba(255,255,255,.08);padding-top:24px;display:flex;justify-content:space-between;font-size:12px;color:var(--gray)}
+@media(max-width:900px){.footer-grid{grid-template-columns:1fr 1fr}.footer-bottom{flex-direction:column;gap:8px;text-align:center}}
+@media(max-width:500px){.footer-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<header class="header" id="header">
+  <div class="container">
+    <div class="header__inner">
+      <a href="index.html" class="logo">Scuderia <span>Motors</span></a>
+      <nav class="nav" id="nav">
+        <a href="index.html">Главная</a>
+        <a href="models.html">Модели</a>
+        <a href="about.html" class="active">О нас</a>
+        <a href="contact.html">Контакты</a>
+      </nav>
+      <div class="hamburger" id="hamburger"><span></span><span></span><span></span></div>
+    </div>
+  </div>
+</header>
+
+<section class="page-hero">
+  <div class="page-hero__bg">
+    <img src="granta.jpg" alt="">
+  </div>
+  <div class="page-hero__overlay"></div>
+  <div class="page-hero__content">
+    <div class="page-hero__label">История</div>
+    <h1 class="page-hero__title">О компании.<br><em>Страсть к скорости</em></h1>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="about-grid">
+      <div class="about-text">
+        <h2>Мы не просто продаём автомобили. Мы продаём эмоции.</h2>
+        <p>Scuderia Motors основана в 2015 году группой энтузиастов моторспорта с единственной целью — сделать мир премиальных спорткаров доступным для тех, кто ценит совершенство.</p>
+        <p>За 9 лет мы поставили более 1200 автомобилей от Ferrari, Lamborghini, Porsche, McLaren и других легендарных марок. Каждая поставка — это история доверия между нами и клиентом.</p>
+        <p>Наш шоурум в Москве — это не просто площадка для демонстрации. Это пространство, где рождаются мечты. Персональный подход, полная прозрачность сделок и послепродажный сервис премиум-класса.</p>
+      </div>
+      <div class="about-image">
+        <img src="granta.jpg" alt="Showroom" onerror="this.style.display='none';this.parentElement.style.background='linear-gradient(135deg,#1a0505,#000)'">
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="stats-section">
+  <div class="container">
+    <div class="stats-grid">
+      <div class="stat-item" data-target="1240">
+        <div class="stat-number">0</div>
+        <div class="stat-label">Автомобилей продано</div>
+      </div>
+      <div class="stat-item" data-target="850">
+        <div class="stat-number">0</div>
+        <div class="stat-label">Довольных клиентов</div>
+      </div>
+      <div class="stat-item" data-target="48">
+        <div class="stat-number">0</div>
+        <div class="stat-label">Часов средняя доставка</div>
+      </div>
+      <div class="stat-item" data-target="9">
+        <div class="stat-number">0</div>
+        <div class="stat-label">Лет на рынке</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div style="text-align:center;margin-bottom:60px">
+      <div style="font-size:11px;font-weight:500;color:var(--red);text-transform:uppercase;letter-spacing:4px;margin-bottom:16px">Наши ценности</div>
+      <h2 style="font-size:clamp(24px,3vw,36px);font-weight:700">Почему мы делаем это</h2>
+    </div>
+    <div class="values-grid">
+      <div class="value-item">
+        <div class="value-num">01</div>
+        <div class="value-title">Эксклюзивность</div>
+        <div class="value-desc">Мы работаем только с лимитированными и топовыми комплектациями. Обычных автомобилей у нас нет.</div>
+      </div>
+      <div class="value-item">
+        <div class="value-num">02</div>
+        <div class="value-title">Прозрачность</div>
+        <div class="value-desc">Полная история каждого автомобиля, честные цены без скрытых комиссий и прямые поставки с заводов.</div>
+      </div>
+      <div class="value-item">
+        <div class="value-num">03</div>
+        <div class="value-title">Сервис</div>
+        <div class="value-desc">Персональный менеджер 24/7, выездной тест-драйв, помощь в оформлении и страховании.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <div class="footer-brand">Scuderia <span>Motors</span></div>
+        <p class="footer-text">Официальный дилер премиальных спортивных автомобилей. Поставки напрямую с заводов Европы и США</p>
+      </div>
+      <div>
+        <div class="footer-title">Навигация</div>
+        <ul class="footer-links">
+          <li><a href="index.html">Главная</a></li>
+          <li><a href="models.html">Модели</a></li>
+          <li><a href="about.html">О нас</a></li>
+          <li><a href="contact.html">Контакты</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-title">Модели</div>
+        <ul class="footer-links">
+          <li><a href="models.html#ferrari">Ferrari</a></li>
+          <li><a href="models.html#lambo">Lamborghini</a></li>
+          <li><a href="models.html#porsche">Porsche</a></li>
+          <li><a href="models.html#mclaren">McLaren</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-title">Контакты</div>
+        <ul class="footer-links">
+          <li><a href="tel:+74951234567">+7 (495) 123-45-67</a></li>
+          <li><a href="mailto:info@scuderia.ru">info@scuderia.ru</a></li>
+          <li><a href="#">Москва, Моторная 15</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+  const header=document.getElementById('header');
+  window.addEventListener('scroll',()=>{
+    if(window.scrollY>50)header.classList.add('scrolled');
+    else header.classList.remove('scrolled');
+  });
+
+  const hamburger=document.getElementById('hamburger');
+  const nav=document.getElementById('nav');
+  hamburger.addEventListener('click',()=>{hamburger.classList.toggle('active');nav.classList.toggle('active');});
+  document.querySelectorAll('.nav a').forEach(a=>a.addEventListener('click',()=>{hamburger.classList.remove('active');nav.classList.remove('active');}));
+
+  gsap.registerPlugin(ScrollTrigger);
+
+  // Hero
+  gsap.from('.page-hero__label',{opacity:0,y:20,duration:1,delay:.3,ease:'power3.out'});
+  gsap.from('.page-hero__title',{opacity:0,y:40,duration:1,delay:.5,ease:'power3.out'});
+
+  // About text
+  gsap.to('.about-text h2',{opacity:1,y:0,duration:1,ease:'power3.out',scrollTrigger:{trigger:'.about-text',start:'top 80%'}});
+  gsap.utils.toArray('.about-text p').forEach((p,i)=>{gsap.to(p,{opacity:1,y:0,duration:.8,delay:i*.15,ease:'power3.out',scrollTrigger:{trigger:p,start:'top 85%'}})});
+  gsap.to('.about-image',{opacity:1,scale:1,duration:1.2,ease:'power3.out',scrollTrigger:{trigger:'.about-image',start:'top 80%'}});
+
+  // Stats counter
+  const statItems=document.querySelectorAll('.stat-item');
+  statItems.forEach(item=>{
+    gsap.to(item,{opacity:1,y:0,duration:.8,ease:'power3.out',scrollTrigger:{trigger:item,start:'top 85%'}});
+    const numEl=item.querySelector('.stat-number');
+    const target=parseInt(item.dataset.target);
+    ScrollTrigger.create({
+      trigger:item,start:'top 85%',
+      onEnter:()=>{
+        item.classList.add('revealed');
+        gsap.to({val:0},{val:target,duration:2,ease:'power2.out',onUpdate:function(){numEl.textContent=Math.floor(this.targets()[0].val).toLocaleString()}});
+      },once:true
+    });
+  });
+
+  // Values
+  gsap.utils.toArray('.value-item').forEach((el,i)=>{gsap.to(el,{opacity:1,y:0,duration:.8,delay:i*.15,ease:'power3.out',scrollTrigger:{trigger:el,start:'top 85%'}})});
+});
+</script>
+</body>
+</html>
